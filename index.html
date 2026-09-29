@@ -1,0 +1,991 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Power Platform AIハブ × Microsoft 365 Agents Toolkit 調査報告書(2026年8月版)</title>
+<style>
+  :root {
+    --main: #0f4c81; --accent: #1a7f5a; --warn: #b45309; --danger: #b91c1c;
+    --bg: #f6f8fa; --card: #ffffff; --text: #1f2933; --muted: #5b6b7a;
+    --border: #d8e0e8; --code-bg: #1e293b; --code-text: #e2e8f0;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: "Yu Gothic UI","Meiryo","Hiragino Sans",sans-serif; background: var(--bg); color: var(--text); line-height: 1.85; font-size: 15px; }
+  .container { max-width: 1080px; margin: 0 auto; padding: 24px 20px 80px; }
+  header.hero { background: linear-gradient(135deg, #0f4c81 0%, #123a5f 55%, #1a7f5a 100%); color: #fff; border-radius: 12px; padding: 40px 36px; margin-bottom: 28px; }
+  header.hero h1 { font-size: 26px; line-height: 1.5; margin-bottom: 12px; }
+  header.hero p { opacity: .92; font-size: 14px; }
+  .meta-chips { margin-top: 16px; display: flex; flex-wrap: wrap; gap: 8px; }
+  .meta-chips span { background: rgba(255,255,255,.16); border: 1px solid rgba(255,255,255,.3); border-radius: 999px; padding: 3px 14px; font-size: 12.5px; }
+  nav.toc { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 22px 26px; margin-bottom: 30px; }
+  nav.toc h2 { font-size: 16px; color: var(--main); margin-bottom: 10px; }
+  nav.toc ol { margin-left: 22px; columns: 2; column-gap: 40px; font-size: 13.5px; }
+  nav.toc ol li { margin-bottom: 4px; break-inside: avoid; }
+  nav.toc a { color: var(--text); text-decoration: none; }
+  nav.toc a:hover { color: var(--main); text-decoration: underline; }
+  .part-band { background: var(--main); color: #fff; border-radius: 10px; padding: 14px 24px; margin: 44px 0 20px; font-size: 18px; font-weight: 700; }
+  .part-band.green { background: var(--accent); }
+  section.chapter { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 28px 30px; margin-bottom: 26px; }
+  section.chapter h2 { font-size: 20px; color: var(--main); border-bottom: 3px solid var(--main); padding-bottom: 8px; margin-bottom: 18px; }
+  section.chapter h3 { font-size: 16.5px; color: var(--main); margin: 26px 0 10px; padding-left: 10px; border-left: 5px solid var(--main); }
+  section.chapter h4 { font-size: 15px; color: var(--accent); margin: 18px 0 8px; }
+  p { margin-bottom: 10px; }
+  ul, ol { margin: 6px 0 12px 24px; }
+  li { margin-bottom: 5px; }
+  table { width: 100%; border-collapse: collapse; margin: 12px 0 18px; font-size: 13.5px; }
+  th { background: var(--main); color: #fff; padding: 8px 10px; text-align: left; border: 1px solid #0c3c66; font-weight: 600; }
+  td { padding: 7px 10px; border: 1px solid var(--border); vertical-align: top; background: #fff; }
+  tr:nth-child(even) td { background: #f4f7fa; }
+  .table-scroll { overflow-x: auto; }
+  a.ext { color: #0b62a4; word-break: break-all; }
+  .note, .warn-box, .ok-box, .danger-box, .unverified {
+    border-radius: 8px; padding: 12px 16px; margin: 12px 0; font-size: 13.5px; border-left: 5px solid;
+  }
+  .note { background: #eef4fb; border-color: var(--main); }
+  .ok-box { background: #ecf7f1; border-color: var(--accent); }
+  .warn-box { background: #fdf3e7; border-color: var(--warn); }
+  .danger-box { background: #fdecec; border-color: var(--danger); }
+  .unverified { background: #f3f0fa; border-color: #6d4fc2; }
+  .note::before { content: "📌 補足: "; font-weight: 700; color: var(--main); }
+  .ok-box::before { content: "✅ 確認済み: "; font-weight: 700; color: var(--accent); }
+  .warn-box::before { content: "⚠ 注意: "; font-weight: 700; color: var(--warn); }
+  .danger-box::before { content: "🚨 重要: "; font-weight: 700; color: var(--danger); }
+  .unverified::before { content: "❓ 未確認: "; font-weight: 700; color: #6d4fc2; }
+  pre { background: var(--code-bg); color: var(--code-text); border-radius: 8px; padding: 16px 18px; overflow-x: auto; font-size: 13px; line-height: 1.65; margin: 10px 0 16px; font-family: Consolas, "Courier New", monospace; }
+  code.inline { background: #e8edf3; color: #b3261e; padding: 1px 6px; border-radius: 4px; font-size: 13px; font-family: Consolas, monospace; }
+  .flow { display: flex; flex-wrap: wrap; align-items: stretch; gap: 6px; margin: 14px 0 18px; }
+  .flow .fbox { background: #eef4fb; border: 2px solid var(--main); border-radius: 8px; padding: 10px 14px; font-size: 12.5px; flex: 1 1 140px; min-width: 130px; text-align: center; display: flex; flex-direction: column; justify-content: center; }
+  .flow .fbox b { color: var(--main); display: block; margin-bottom: 3px; font-size: 13px; }
+  .flow .fbox.ai { background: #ecf7f1; border-color: var(--accent); }
+  .flow .fbox.ai b { color: var(--accent); }
+  .flow .fbox.human { background: #fdf3e7; border-color: var(--warn); }
+  .flow .fbox.human b { color: var(--warn); }
+  .flow .arrow { align-self: center; font-size: 18px; color: var(--muted); flex: 0 0 auto; }
+  .step { border: 1px solid var(--border); border-radius: 8px; margin: 12px 0; overflow: hidden; }
+  .step .step-head { background: #eef4fb; padding: 9px 16px; font-weight: 700; color: var(--main); font-size: 14px; border-bottom: 1px solid var(--border); }
+  .step .step-body { padding: 12px 18px; font-size: 13.5px; }
+  .src { font-size: 12px; color: var(--muted); margin-top: 4px; }
+  .src::before { content: "出典: "; }
+  .badge { display: inline-block; border-radius: 4px; padding: 1px 8px; font-size: 11.5px; font-weight: 700; margin-right: 4px; }
+  .badge.ga { background: #d9efe4; color: #14654a; }
+  .badge.pv { background: #fde8d4; color: #92400e; }
+  .badge.eol { background: #fbdcdc; color: #991b1b; }
+  footer { text-align: center; color: var(--muted); font-size: 12.5px; margin-top: 40px; }
+  @media (max-width: 720px) { nav.toc ol { columns: 1; } section.chapter { padding: 20px 16px; } }
+</style>
+</head>
+<body>
+<div class="container">
+
+<header class="hero">
+  <h1>Power Platform AIハブ活用構築ガイド<br>&amp; Microsoft 365 Agents Toolkit 徹底解説</h1>
+  <p>Power Appsを中心としたAIハブ(AI Builder)のプロ仕様構築例・構築手順と、Microsoft 365 Agents Toolkit(旧 Teams Toolkit)の解説・構築手順をまとめた調査報告書。記載事実はMicrosoft Learn・公式ブログ・GitHub等をWeb検索で裏取りし、確認できなかった事項は「未確認」として明示しています。</p>
+  <div class="meta-chips">
+    <span>作成日: 2026-08-09</span>
+    <span>PART I: AIハブ/AI Builder編(第1〜8章)</span>
+    <span>PART II: Agents Toolkit編(第9〜17章)</span>
+    <span>第18章: 未確認事項一覧</span>
+  </div>
+</header>
+
+<nav class="toc">
+  <h2>目次</h2>
+  <ol>
+    <li><a href="#ch1">AIハブの全体像 — 正体はAI Builderの入口</a></li>
+    <li><a href="#ch2">プロンプトビルダーと選択可能モデル</a></li>
+    <li><a href="#ch3">課金の大転換 — AI Builderクレジット廃止</a></li>
+    <li><a href="#ch4">アプリ/フロー/Dataverseからの呼び出しパターン</a></li>
+    <li><a href="#ch5">構築例A: エンタープライズ帳票AI自動処理基盤</a></li>
+    <li><a href="#ch6">構築例B: 現場報告アプリ(キャンバス×プロンプト×プロンプト列)</a></li>
+    <li><a href="#ch7">構築例C: PCF×Copilot Studio Agent APIスマートフォーム</a></li>
+    <li><a href="#ch8">ガバナンス・ALM(プロ仕様の土台)</a></li>
+    <li><a href="#ch9">Microsoft 365 Agents Toolkitとは</a></li>
+    <li><a href="#ch10">4つの開発類型とSDKの関係整理</a></li>
+    <li><a href="#ch11">前提条件とライセンス(Copilotライセンスは必須ではない)</a></li>
+    <li><a href="#ch12">プロジェクト構造とライフサイクル</a></li>
+    <li><a href="#ch13">構築手順D: 宣言型エージェント(基本)</a></li>
+    <li><a href="#ch14">構築手順E: MCP/APIプラグインで外部システム接続</a></li>
+    <li><a href="#ch15">構築手順F: カスタムエンジンエージェント(Azure AI Foundry)</a></li>
+    <li><a href="#ch16">組織展開 — 管理者側の手順</a></li>
+    <li><a href="#ch17">事例・公式サンプル集</a></li>
+    <li><a href="#ch18">未確認事項一覧</a></li>
+    <li><a href="#ch19">主要出典一覧</a></li>
+  </ol>
+</nav>
+
+<div class="part-band">PART I — Power Platform AIハブ(AI Builder)編</div>
+
+<!-- ===================== 第1章 ===================== -->
+<section class="chapter" id="ch1">
+<h2>第1章 AIハブの全体像 — 正体はAI Builderの入口</h2>
+
+<h3>1-1. AIハブとは何か</h3>
+<p>「AIハブ (AI hub)」は独立した製品ではなく、<b>Power Apps メーカーポータル(make.powerapps.com)および Power Automate ポータル(make.powerautomate.com)の左ナビゲーション「…その他 (More)」内にある、AI Builder 機能群のランディングページ(入口)</b>です。Microsoft Learn の操作手順では「左ペインで <b>…その他 &gt; AIハブ</b> を選択」という形で登場します。</p>
+<ul>
+  <li><b>Prompts(プロンプト)</b> — カスタム生成AIプロンプトの作成・テスト・保存(プロンプトビルダー)</li>
+  <li><b>AI models(AIモデル)</b> — ドキュメント処理・物体検出・予測などのカスタム/既製モデルの作成・管理(ピン留めで左メニューに常設可能)</li>
+</ul>
+<p class="src"><a class="ext" href="https://learn.microsoft.com/en-us/ai-builder/model-types" target="_blank" rel="noopener">AI Builder model types (Microsoft Learn)</a> / <a class="ext" href="https://learn.microsoft.com/en-us/microsoft-copilot-studio/create-custom-prompt" target="_blank" rel="noopener">Create a prompt (Microsoft Learn)</a></p>
+
+<h3>1-2. 体制変更 — プロンプト機能はCopilot Studioブランドへ統合</h3>
+<p>プロンプトビルダー関連の公式ドキュメントは現在<b> Copilot Studio 配下に統合</b>されています(旧 learn.microsoft.com/ai-builder/prompts-overview 等は microsoft-copilot-studio 配下へリダイレクト)。つまりプロンプト機能は「Copilot Studio の prompt builder」として一元化され、Power Apps/Power Automate の AIハブからも<b>同じプロンプト資産</b>を作成・利用する建付けです。作ったプロンプトは Power Apps・Power Automate・Copilot Studio エージェントのすべてから呼び出せます。</p>
+<p class="src"><a class="ext" href="https://learn.microsoft.com/en-us/microsoft-copilot-studio/prompts-overview" target="_blank" rel="noopener">Prompts overview (Copilot Studio 配下)</a></p>
+
+<h3>1-3. AIハブから使えるモデルの全体マップ(2026年1月版 公式表)</h3>
+<div class="table-scroll">
+<table>
+  <tr><th>系統</th><th>モデル</th><th>種別</th></tr>
+  <tr><td rowspan="2">生成AI</td><td>カスタムプロンプト(プロンプトビルダー)</td><td>カスタム(GPT/Claude等を選択)</td></tr>
+  <tr><td>Text generation(テキスト生成)</td><td>既製 <span class="badge pv">プレビュー</span></td></tr>
+  <tr><td rowspan="7">文書系</td><td>Document processing(ドキュメント処理)</td><td>カスタム(固定テンプレート/一般文書=レイアウト非依存)</td></tr>
+  <tr><td>Invoice processing(請求書処理)</td><td>既製</td></tr>
+  <tr><td>Receipt processing(領収書処理)</td><td>既製</td></tr>
+  <tr><td>Contract processing(契約書処理)</td><td>既製</td></tr>
+  <tr><td>ID reader(本人確認書類)</td><td>既製</td></tr>
+  <tr><td>Business card reader(名刺)</td><td>既製</td></tr>
+  <tr><td>Text recognition(OCR)</td><td>既製</td></tr>
+  <tr><td rowspan="4">テキスト系</td><td>Category classification(分類)</td><td>既製プレビュー+カスタム</td></tr>
+  <tr><td>Entity extraction(エンティティ抽出)</td><td>既製+カスタム</td></tr>
+  <tr><td>Sentiment analysis / Key phrase / Language detection</td><td>既製</td></tr>
+  <tr><td>Text translation(翻訳)</td><td>既製</td></tr>
+  <tr><td>構造化データ</td><td>Prediction(予測)</td><td>カスタム</td></tr>
+  <tr><td rowspan="2">画像</td><td>Object detection(物体検出)</td><td>カスタム</td></tr>
+  <tr><td>Image description(画像説明)</td><td>既製 <span class="badge pv">プレビュー</span></td></tr>
+</table>
+</div>
+<p class="src"><a class="ext" href="https://learn.microsoft.com/en-us/ai-builder/model-types" target="_blank" rel="noopener">AI Builder model types</a></p>
+
+<div class="ok-box">ドキュメント処理は <b>Azure Document Intelligence 4.0 ベースの新モデルが2025年4月21日にGA</b>。バーコード・QRコード・透かしを含む複雑な文書のOCR精度が向上しています。またPower Automateのアクション名は2025年5月に「Extract information from documents」から「<b>Process documents</b>」へ改称されました。<br>
+<span class="src"><a class="ext" href="https://learn.microsoft.com/en-us/ai-builder/form-processing-model-overview" target="_blank" rel="noopener">Document processing overview</a> / <a class="ext" href="https://learn.microsoft.com/en-us/power-platform/release-plan/2025wave1/ai-builder/copilots-process-generate-documents" target="_blank" rel="noopener">2025 Wave 1 release plan</a></span></div>
+
+<div class="unverified">2025年11月にMicrosoftが発表した「新しいPower Apps」(ポータル刷新)後のAIハブのUI上の位置づけ変更有無は未確認です。また、AIハブ画面内の全メニュー構成を網羅する公式一覧ページは存在が確認できませんでした。<br>
+<span class="src"><a class="ext" href="https://www.microsoft.com/en-us/power-platform/blog/2025/11/18/inside-the-new-power-apps-the-future-of-app-development/" target="_blank" rel="noopener">Inside the new Power Apps (公式ブログ)</a></span></div>
+</section>
+
+<!-- ===================== 第2章 ===================== -->
+<section class="chapter" id="ch2">
+<h2>第2章 プロンプトビルダーと選択可能モデル</h2>
+
+<h3>2-1. 選択できるモデル(2026年8月時点の公式表)</h3>
+<div class="table-scroll">
+<table>
+  <tr><th>モデル</th><th>課金レート区分</th><th>コンテキスト</th><th>備考</th></tr>
+  <tr><td><b>GPT-4.1 mini</b></td><td>Basic</td><td>128K</td><td><b>既定モデル</b></td></tr>
+  <tr><td>GPT-4.1</td><td>Standard</td><td>128K</td><td>—</td></tr>
+  <tr><td>GPT-5 chat</td><td>Standard</td><td>128K</td><td>—</td></tr>
+  <tr><td>GPT-5 reasoning</td><td>Premium</td><td>400K</td><td>temperature設定不可</td></tr>
+  <tr><td>GPT-5.2 reasoning</td><td>Premium</td><td>400K</td><td>—</td></tr>
+  <tr><td>GPT-5.3 chat</td><td>Standard</td><td>128K</td><td>—</td></tr>
+  <tr><td>Claude Sonnet 4.6(Anthropic)</td><td>Standard</td><td>200K</td><td>外部ホスト(Anthropic)</td></tr>
+  <tr><td>Claude Opus 4.6(Anthropic)</td><td>Premium</td><td>200K</td><td>外部ホスト(Anthropic)</td></tr>
+  <tr><td>Grok 4.1 Fast(xAI)</td><td>Standard</td><td>—</td><td><span class="badge pv">Experimental</span> 安全性評価が他モデルより低く本番非推奨の注意書きあり</td></tr>
+</table>
+</div>
+<p class="src"><a class="ext" href="https://learn.microsoft.com/en-us/microsoft-copilot-studio/prompt-model-settings" target="_blank" rel="noopener">Prompt model settings (Microsoft Learn)</a></p>
+<div class="warn-box">Learnの一部ページ(例: use-a-custom-prompt-in-app、2026年1月更新)には「プロンプトはGPT-4o mini / GPT-4oで実行」という<b>古い記述が残存</b>しており、ドキュメント間で不整合があります。モデル入替の実履歴は「2025年7月にGPT-4.1系へ置換GA、2025年8月にGPT-5系プレビュー追加」です。</div>
+
+<h3>2-2. プロンプトビルダーの機能要素</h3>
+<ul>
+  <li><b>入力変数</b>: テキスト/画像/ドキュメントを「/」または「Add content」で追加</li>
+  <li><b>ナレッジ(グラウンディング)</b>: Dataverseテーブル等を根拠データとして接続。2025 Wave 1で<b>コネクタ経由のエンタープライズデータのグラウンディング</b>も追加</li>
+  <li><b>設定</b>: temperature(0〜1、既定0)/レコード取得件数/応答へのリンク引用/<b>コードインタープリター有効化</b>/コンテンツモデレーションレベル(Low・Moderate・High、既定Moderate)</li>
+  <li><b>言語</b>: 日本語を含む21言語をサポート。<b>ビルダー内のテスト実行は無料</b></li>
+</ul>
+<p class="src"><a class="ext" href="https://learn.microsoft.com/en-us/microsoft-copilot-studio/create-custom-prompt" target="_blank" rel="noopener">Create a prompt</a> / <a class="ext" href="https://learn.microsoft.com/en-us/power-platform/release-plan/2025wave1/ai-builder/ground-connectors-prompt-builder" target="_blank" rel="noopener">Ground prompts with connectors (release plan)</a></p>
+</section>
+
+<!-- ===================== 第3章 ===================== -->
+<section class="chapter" id="ch3">
+<h2>第3章 課金の大転換 — AI Builderクレジット廃止とCopilot Creditsへの統合</h2>
+
+<div class="danger-box">2025年10月、Microsoftは<b>「AI Builderクレジット」の段階的廃止</b>を発表しました。AI Builderの機能自体は廃止されず、<b>Copilot Credits</b>で継続利用する形に一本化されます。設計・見積りに直結する変更のため、AIハブ活用の構成を組む際は最初に押さえるべき事項です。</div>
+
+<h3>3-1. タイムライン</h3>
+<div class="table-scroll">
+<table>
+  <tr><th>時期</th><th>内容</th></tr>
+  <tr><td>2025年10月</td><td>廃止方針の公式発表</td></tr>
+  <tr><td><b>2025年11月1日</b></td><td>AI Builder容量アドオン(100万クレジット/月、$500/月 Tier1基準)の<b>新規販売終了</b>。AI Builderトライアルも廃止。既存顧客は2026年11月1日まで更新・追加購入可</td></tr>
+  <tr><td><b>2026年11月1日</b></td><td>アドオンEOL(更新不可)+<b>シード(ライセンス付属)クレジットが全顧客から削除</b></td></tr>
+</table>
+</div>
+<h3>3-2. 移行の仕組み(デュアルモード)</h3>
+<ul>
+  <li>自動変換はなし。環境は<b>まずAI Builderクレジットを消費し、枯渇・不在ならCopilot Creditsにフォールバック</b>。両方なければ実行ブロック</li>
+  <li>消費は毎月1日リセット・繰越なし。超過(overage)は課金されない猶予扱い</li>
+  <li>エージェント/エージェントフローは常にCopilot Creditsのみを消費(Copilot Studio文脈ではAI Builderクレジットは消費されない)</li>
+</ul>
+<p class="src"><a class="ext" href="https://learn.microsoft.com/en-us/ai-builder/endofaibcredits" target="_blank" rel="noopener">End of AI Builder credits</a> / <a class="ext" href="https://learn.microsoft.com/en-us/ai-builder/administer-licensing" target="_blank" rel="noopener">Overview of licensing</a></p>
+
+<h3>3-3. シードクレジット(2026年11月1日まで有効)</h3>
+<div class="table-scroll">
+<table>
+  <tr><th>ライセンス</th><th>付与クレジット/月/ライセンス</th></tr>
+  <tr><td>Power Apps Premium</td><td>500</td></tr>
+  <tr><td>Power Apps per app</td><td>250</td></tr>
+  <tr><td>Power Automate Premium / Process / Hosted RPA / Unattended RPA</td><td>各5,000</td></tr>
+  <tr><td>Dynamics 365 Finance &amp; Operations系</td><td>20,000(テナント上限あり・多くは100万/テナント)</td></tr>
+</table>
+</div>
+<p class="src"><a class="ext" href="https://learn.microsoft.com/en-us/ai-builder/credit-management" target="_blank" rel="noopener">Credit management</a></p>
+
+<h3>3-4. 機能別レート表(公式・抜粋)</h3>
+<div class="table-scroll">
+<table>
+  <tr><th>機能</th><th>Copilot Credits</th><th>(参考)AI Builderクレジット</th></tr>
+  <tr><td>プロンプト Basic(GPT-4.1 mini等)</td><td>0.1/1Kトークン</td><td>平均1.2/1K(入力1・出力3)</td></tr>
+  <tr><td>プロンプト Standard(GPT-4.1、GPT-5 chat、Claude Sonnet等)</td><td>1.5/1Kトークン</td><td>平均24/1K(入力20・出力60)</td></tr>
+  <tr><td>プロンプト Premium(GPT-5 reasoning、Claude Opus等)</td><td>10/1Kトークン</td><td>平均182/1K(入力140・出力560)</td></tr>
+  <tr><td>カスタムドキュメント処理</td><td>8/ページ</td><td>100/ページ</td></tr>
+  <tr><td>請求書・領収書・ID(既製)</td><td>8/ページ</td><td>32/ページ</td></tr>
+  <tr><td>OCR(Text recognition)</td><td>0.1/ページ</td><td>—</td></tr>
+  <tr><td>物体検出</td><td>8/画像</td><td>—</td></tr>
+  <tr><td>名刺リーダー・予測</td><td>無料</td><td>無料</td></tr>
+</table>
+</div>
+<ul>
+  <li>従量課金の基準: <b>1 Copilot Credit = $0.01(USD)</b></li>
+  <li>日本円の確定価格: <b>Copilotクレジットパック 25,000クレジット/月 = ¥29,985/月</b>(Microsoft日本公式価格ページ)</li>
+</ul>
+<p class="src"><a class="ext" href="https://learn.microsoft.com/en-us/ai-builder/administer-licensing" target="_blank" rel="noopener">AI Builder Capability Rate table</a> / <a class="ext" href="https://www.microsoft.com/ja-jp/microsoft-365-copilot/pricing/copilot-studio" target="_blank" rel="noopener">Copilot Studio 価格(日本語公式)</a></p>
+
+<div class="unverified">Copilot Credits従量課金(PAYG)の円建て単価は未確認(公式はUSD $0.01/クレジット基準。円建てはAzure為替レート依存)。また「AI Builderアクションを使うフローがプレミアムフロー扱いになるか」はLearn文書間で記述が矛盾しています(administer-licensing=プレミアム扱い、credit-management=フローは非プレミアム)。契約前にベンダー確認を要します。</div>
+</section>
+
+<!-- ===================== 第4章 ===================== -->
+<section class="chapter" id="ch4">
+<h2>第4章 アプリ/フロー/Dataverseからの呼び出しパターン(コード付き)</h2>
+<p>AIハブで作った資産をどこから呼ぶか。Power Apps中心の構成では次の5パターンが基本部品になります。</p>
+
+<h3>4-1. キャンバスアプリからカスタムプロンプトを呼ぶ(Power Fx)</h3>
+<ol>
+  <li>キャンバスアプリの「データの追加」で作成済みプロンプトをデータソースとして追加</li>
+  <li>Power Fxで <code class="inline">'プロンプト名'.Predict(引数)</code> を呼び出す(behavior関数のためボタンのOnSelect等で使用)</li>
+</ol>
+<pre>// ボタンの OnSelect — 公式ドキュメントの形
+Set(varResult, '現場報告要約プロンプト'.Predict(txtReport.Text));
+
+// 応答の表示(ラベルの Text プロパティ)
+varResult.Text</pre>
+<p class="src"><a class="ext" href="https://learn.microsoft.com/en-us/ai-builder/use-a-custom-prompt-in-app" target="_blank" rel="noopener">Use a custom prompt in your app</a></p>
+
+<h3>4-2. Environment.AI 関数 — すぐ使える6つのAI関数</h3>
+<p><b>AIClassify / AIExtract / AIReply / AISentiment / AISummarize / AITranslate</b> の6関数が、モデルを作らずに使えます。キャンバスアプリでは<b>「Environment」データソースを追加</b>して呼び出します。</p>
+<pre>// ボタンの OnSelect — 長文を要約して変数に格納
+Set(varSummary, Environment.AISummarize({ Text: txtBody.Text }));</pre>
+<ul>
+  <li>引数は名前付き列のレコード、戻り値は1列のレコード(出力列名は関数ごとに異なり、数式バーの補完で確認可能)</li>
+  <li>behavior関数のため、プロパティのデータフローには直接使えない(ボタン等のイベントで使用)</li>
+  <li>課金は「Basicカテゴリのプロンプト」と同レート(0.1 Copilot Credit/1Kトークン)</li>
+</ul>
+<p class="src"><a class="ext" href="https://learn.microsoft.com/en-us/power-platform/power-fx/reference/function-ai" target="_blank" rel="noopener">AI functions (Power Fx リファレンス)</a> / <a class="ext" href="https://learn.microsoft.com/en-us/ai-builder/credit-management" target="_blank" rel="noopener">Credit management FAQ</a></p>
+
+<h3>4-3. Power Automate から呼ぶ</h3>
+<ul>
+  <li>アクション「<b>プロンプトを実行する (Run a prompt)</b>」(2025年5月に旧名から改称)でカスタムプロンプトを実行</li>
+  <li>アクション「<b>Process documents</b>」でドキュメント処理モデルを実行</li>
+  <li>AI Builderアクションはプレミアムコネクタ扱い(→第3章の未確認事項参照)</li>
+</ul>
+<p class="src"><a class="ext" href="https://learn.microsoft.com/ja-jp/ai-builder/use-a-custom-prompt-in-flow" target="_blank" rel="noopener">Use a custom prompt in a flow</a></p>
+
+<h3>4-4. Dataverse プロンプト列 — 「データ層に埋め込まれたAI」<span class="badge ga">2026年7月29日GA</span></h3>
+<p>テーブルの列として自然言語プロンプトを定義し、他列を入力として<b>要約・分類・抽出・推奨の結果を「永続化されたAI列」として保存</b>する機能です。Power Apps・Power Automate・Power BI・Copilot Studioエージェントから通常の列として参照できます。チャットの一回性回答と違い、AIの出力がデータとして残るのが転換点です。</p>
+<ul>
+  <li>2025年8月パブリックプレビュー → <b>2026年7月29日GA</b></li>
+  <li>制限: 1テーブル最大5列/入力に数式列・ファイル・画像・他プロンプト列は不可/現状は単一行テキスト出力のみ</li>
+</ul>
+<p class="src"><a class="ext" href="https://learn.microsoft.com/en-us/power-apps/maker/data-platform/prompt-column" target="_blank" rel="noopener">Prompt columns (Microsoft Learn)</a> / <a class="ext" href="https://www.microsoft.com/en-us/power-platform/blog/2026/07/29/prompt-columns-july2026/" target="_blank" rel="noopener">Prompt Columns GA発表(公式ブログ)</a></p>
+
+<h3>4-5. Dataverse 低コードプラグイン(Power Fxプラグイン)<span class="badge pv">プレビュー</span></h3>
+<p>上記6つのAI関数はDataverseの低コードプラグインでも利用可能。公式例では、Emailテーブルに Summary 列を追加し、プラグインでAISummarizeを呼んで自動保存する構成が示されています。</p>
+<p class="src"><a class="ext" href="https://learn.microsoft.com/en-us/ai-builder/prebuilt-prompts-in-dataverse-plug-in-powerapps" target="_blank" rel="noopener">Use prebuilt AI prompts in Dataverse plug-ins</a></p>
+</section>
+
+<!-- ===================== 第5章 ===================== -->
+<section class="chapter" id="ch5">
+<h2>第5章 構築例A: エンタープライズ帳票AI自動処理基盤(プロ仕様・最重量級)</h2>
+<p>Microsoft公式リファレンスアーキテクチャ「Streamline document processing with AI Builder」と、月10万件超を処理する実事例(Concentrix、第17章)を土台にした、<b>請求書・発注書・作業報告書などの帳票をAIで自動処理する基盤</b>の構成と構築手順です。</p>
+<p class="src"><a class="ext" href="https://learn.microsoft.com/en-us/power-platform/architecture/reference-architectures/ai-document-processing" target="_blank" rel="noopener">Streamline document processing with AI Builder(公式リファレンスアーキテクチャ)</a> / <a class="ext" href="https://learn.microsoft.com/en-us/power-platform/architecture/reference-architectures/vendor-invoice-integration" target="_blank" rel="noopener">Automate vendor invoice processing(公式)</a></p>
+
+<h3>5-1. 全体構成</h3>
+<div class="flow">
+  <div class="fbox"><b>受信</b>共有メールボックス /<br>SharePoint / Teams投入</div>
+  <div class="arrow">→</div>
+  <div class="fbox"><b>取込フロー</b>Power Automate<br>15分毎バッチ収集</div>
+  <div class="arrow">→</div>
+  <div class="fbox ai"><b>AI抽出</b>ドキュメント処理モデル<br>+ カスタムプロンプト(GPT)</div>
+  <div class="arrow">→</div>
+  <div class="fbox"><b>Dataverse</b>抽出結果+ステータス<br>+原本添付+監査ログ</div>
+</div>
+<div class="flow">
+  <div class="fbox"><b>検証フロー</b>必須項目・重複<br>・信頼度チェック</div>
+  <div class="arrow">→</div>
+  <div class="fbox human"><b>人間レビュー</b>モデル駆動型アプリ<br>(例外のみ)</div>
+  <div class="arrow">→</div>
+  <div class="fbox"><b>後続連携</b>基幹システム / D365<br>/ 通知メール・Teams</div>
+  <div class="arrow">→</div>
+  <div class="fbox ai"><b>可視化</b>Power BI<br>処理時間・件数・承認率</div>
+</div>
+
+<h4>使用コンポーネントとライセンス前提</h4>
+<div class="table-scroll">
+<table>
+  <tr><th>コンポーネント</th><th>役割</th><th>ライセンス</th></tr>
+  <tr><td>AI Builder ドキュメント処理モデル(カスタム)</td><td>定型帳票の項目抽出</td><td>Copilot Credits消費(8/ページ)</td></tr>
+  <tr><td>カスタムプロンプト(GPT-4.1等)</td><td>非定型・多レイアウト帳票の抽出フォールバック</td><td>Copilot Credits消費(トークン課金)</td></tr>
+  <tr><td>Power Automate クラウドフロー</td><td>取込・検証・通知・連携</td><td>Power Automate Premium(または該当USL)</td></tr>
+  <tr><td>Dataverse</td><td>抽出結果・ステータス・監査ログ</td><td>Power Apps Premium(利用者)</td></tr>
+  <tr><td>モデル駆動型アプリ</td><td>例外レビューUI</td><td>Power Apps Premium(レビュー担当)</td></tr>
+  <tr><td>Power BI</td><td>KPI可視化</td><td>Power BI Pro等</td></tr>
+</table>
+</div>
+
+<h3>5-2. 構築手順</h3>
+
+<div class="step"><div class="step-head">Phase 0 — 環境準備(プロ仕様の分かれ目)</div><div class="step-body">
+<ol>
+  <li>Power Platform管理センターで<b>専用環境(Dataverse有効)</b>を作成(Default環境は使わない)。開発/テスト/本番の3環境が基本形</li>
+  <li>環境に<b>ソリューション</b>を作成し、以降の全部品(テーブル・フロー・アプリ・プロンプト)をソリューション内で作成(ALMの前提)</li>
+  <li>フロー実行用の<b>サービスアカウントまたはサービスプリンシパル</b>を用意し、最小権限のセキュリティロールを付与(公式例: 参照テーブルはREADのみ、書込み先テーブルはCREATEのみ)</li>
+  <li>DLPポリシーで対象環境のコネクタ境界を確認(AI BuilderはDataverseコネクタの一部としてDLP対象 — 第8章)</li>
+  <li>環境の「生成AI機能」設定を確認(日本リージョンはAzure OpenAIが米国ホストのため、<b>リージョン間データ移動の同意</b>が必要 — 第8章)</li>
+</ol>
+</div></div>
+
+<div class="step"><div class="step-head">Phase 1 — Dataverse スキーマ設計</div><div class="step-body">
+<ol>
+  <li>メインテーブル(例: <code class="inline">請求書受付</code>): 抽出項目列(請求書番号・取引先・金額・日付…)+<b>処理ステータス列</b>(受信/AI処理済/検証NG/レビュー中/承認済/連携済)+<b>信頼度列</b>+原本ファイル列</li>
+  <li>明細テーブル(1:N)、取引先マスタ参照(Lookup)、<b>監査ログテーブル</b>(いつ・どのフローが・何をしたか)</li>
+  <li>重複防止キー(例: 請求書番号+取引先税ID)に<b>代替キー</b>を設定(冪等性の担保)</li>
+</ol>
+</div></div>
+
+<div class="step"><div class="step-head">Phase 2 — AIハブでドキュメント処理モデルを作成</div><div class="step-body">
+<ol>
+  <li>make.powerapps.com →「…その他」→「AIハブ」→「AIモデル」→「ドキュメント処理」を選択</li>
+  <li>文書タイプを選択: 定位置の帳票なら「<b>固定テンプレート文書</b>」、契約書・レター等レイアウトが揺れるなら「<b>一般文書</b>」</li>
+  <li>抽出したい<b>フィールドとテーブル(明細行)</b>を定義</li>
+  <li>レイアウトごとに<b>コレクション</b>を作成し、サンプル文書を各5件以上アップロードしてタグ付け</li>
+  <li>トレーニング→精度確認→<b>公開</b></li>
+</ol>
+<p>レイアウトが数百種に及ぶ場合、モデルのコレクション追加で追うのは破綻します。実事例(Concentrix)では<b>「主要レイアウト=ドキュメント処理モデル、ロングテール=汎用GPTプロンプト」のハイブリッド</b>に移行し、最終的に約90%をプロンプトベース抽出に置き換えて精度65〜70%→96%を達成しています。</p>
+</div></div>
+
+<div class="step"><div class="step-head">Phase 3 — カスタムプロンプト(GPT抽出)を作成</div><div class="step-body">
+<ol>
+  <li>AIハブ →「プロンプト」→「独自のプロンプトを作成」</li>
+  <li>入力変数として<b>ドキュメント型の入力</b>を追加(PDFをそのまま渡せる)</li>
+  <li>モデルは既定のGPT-4.1 mini(Basic)から開始し、精度不足ならGPT-4.1(Standard)へ。temperatureは0のまま</li>
+  <li>実事例で公開されているプロンプト設計の型に沿って記述:
+    <pre>① 役割定義      : あなたは請求書データ抽出の専門家です…
+② グローバル抽出規則 : 全帳票共通で抽出する項目と判定基準
+③ 整形規則      : 欠損値の扱い(null固定)/日付・金額の正規化形式
+④ テーブル別抽出規則 : ヘッダー部/明細部/合計部それぞれの規則
+⑤ 期待JSON出力例  : 完全なJSONサンプルを1つ提示(構造を固定)</pre></li>
+  <li>ビルダー内で実サンプルを使いテスト(テストは無料)→保存</li>
+</ol>
+<p>ポイントは「非決定性を前提に設計する」こと。JSON出力例で構造を固定し、後段フローで必ず検証ステップを挟みます。</p>
+<p class="src"><a class="ext" href="https://learn.microsoft.com/en-us/power-platform/guidance/case-studies/concentrix-invoice-processing" target="_blank" rel="noopener">Concentrix case study(プロンプト設計の型の出所)</a></p>
+</div></div>
+
+<div class="step"><div class="step-head">Phase 4 — 取込フロー(Power Automate)</div><div class="step-body">
+<ol>
+  <li><b>スケジュールトリガー(15分毎)</b>でバッチ収集(大量時のスロットリング回避。公式ガイダンスでは200件/日超はバッチ化+Apply to each並列を推奨)</li>
+  <li>共有メールボックスの未処理メールを取得→添付を抽出</li>
+  <li><b>代替キーで重複チェック</b>(既存レコードがあればスキップ=冪等性)</li>
+  <li>アクション「Process documents」でモデル実行。<b>信頼度スコアが閾値(公式例: 0.8)未満、または必須項目欠損ならカスタムプロンプトでリトライ→それでもNGならレビューキューへ</b>(Human-in-the-loop)</li>
+  <li>結果をDataverseへ作成(原本PDF添付+監査ログ書込み)</li>
+  <li>フロー全体を<b>try-catch構造(スコープ+実行条件の構成)</b>で包み、失敗時は監査ログ+担当者Teams通知</li>
+  <li>フローに<b>リトライポリシー</b>を設定し、接続はサービスアカウントで実行</li>
+</ol>
+</div></div>
+
+<div class="step"><div class="step-head">Phase 5 — レビューアプリ(モデル駆動型)</div><div class="step-body">
+<ol>
+  <li>ソリューション内にモデル駆動型アプリを作成し、メインテーブル・明細・監査ログを追加</li>
+  <li>ビュー: 「レビュー待ち(信頼度昇順)」「本日処理分」「差戻し分」</li>
+  <li>フォーム: 左に抽出データ、右に原本PDF(ファイル列表示)を並べ、突合しながら修正できる画面構成(実事例はモバイルアプリで例外レビューを実施)</li>
+  <li>リボンの「承認」「差戻し」ボタン(ステータス更新)→ステータス変更トリガーの後続フローが基幹連携・結果メール送信</li>
+  <li>セキュリティロールで「レビュー担当は自部門レコードのみ」等の行レベルアクセスを設計</li>
+</ol>
+</div></div>
+
+<div class="step"><div class="step-head">Phase 6 — 可視化と運用</div><div class="step-body">
+<ol>
+  <li>Power BIでDataverseに接続し、処理件数・自動処理率・平均処理時間・承認率・クレジット消費をダッシュボード化(公式アーキテクチャはSLA例として「2時間以内に95%自動処理」を提示)</li>
+  <li>Copilot Credits消費はPower Platform管理センターの消費レポート+Dataverseの<b>AI Eventテーブル</b>でモデル別に追跡(第8章)</li>
+  <li>ソリューションをエクスポートし、パイプラインでテスト→本番へ展開(第8章のALM)</li>
+</ol>
+</div></div>
+</section>
+
+<!-- ===================== 第6章 ===================== -->
+<section class="chapter" id="ch6">
+<h2>第6章 構築例B: 現場報告アプリ(キャンバス×カスタムプロンプト×プロンプト列×承認フロー)</h2>
+<p>Power Appsを主役に、AIハブの部品を組み合わせる中量級のフル構成です。現場担当者が書いた報告を、AIが<b>その場で要約・分類し、分類結果で承認ルートを自動分岐</b>させます。「入力の手間を増やさず、後工程の判断を速くする」構成です。</p>
+
+<h3>6-1. 全体構成</h3>
+<div class="flow">
+  <div class="fbox"><b>キャンバスアプリ</b>現場報告入力<br>(テキスト+写真)</div>
+  <div class="arrow">→</div>
+  <div class="fbox ai"><b>カスタムプロンプト</b>要約+緊急度分類<br>(Power Fxから即時実行)</div>
+  <div class="arrow">→</div>
+  <div class="fbox"><b>Dataverse</b>報告テーブル<br>+プロンプト列(恒久分類)</div>
+  <div class="arrow">→</div>
+  <div class="fbox"><b>承認フロー</b>緊急度で分岐<br>Approvals+Teams通知</div>
+</div>
+
+<h3>6-2. 構築手順</h3>
+<div class="step"><div class="step-head">Step 1 — Dataverse テーブル</div><div class="step-body">
+<code class="inline">現場報告</code>テーブル: 報告本文(複数行)/現場名/写真(画像列)/AI要約(単一行)/緊急度(選択肢: 高・中・低)/ステータス。<br>
+さらに<b>プロンプト列</b>を1本追加(例: 「報告種別」— 本文を入力に「設備故障・部品交換・定期点検・顧客要望・その他のいずれかに分類せよ」)。プロンプト列はレコード保存時に自動でAI分類が永続化されるため、アプリ側の実装ゼロで「あとから集計できるAI分類」が手に入ります(1テーブル最大5列の制限に注意)。
+</div></div>
+<div class="step"><div class="step-head">Step 2 — カスタムプロンプト(要約+緊急度)</div><div class="step-body">
+AIハブでプロンプトを作成。入力変数 <code class="inline">報告本文</code> を定義し、出力をJSONで固定します:
+<pre>あなたは空調設備保守の管理者です。以下の現場報告を読み、
+1) 3行以内の要約 2) 緊急度(高/中/低) を判定してください。
+判定基準: 停止中設備・漏水・安全リスクは「高」…(業務基準を列挙)
+出力は次のJSONのみ: {"summary": "...", "urgency": "高|中|低"}
+
+報告本文: [報告本文]</pre>
+</div></div>
+<div class="step"><div class="step-head">Step 3 — キャンバスアプリ(Power Fx)</div><div class="step-body">
+「データの追加」で①現場報告テーブル ②作成したプロンプト ③Environment(AI関数を使う場合)を追加し、送信ボタンのOnSelectに:
+<pre>// ① AI実行(応答はJSON文字列)
+Set(varAI, '現場報告要約・緊急度プロンプト'.Predict(txtReport.Text));
+
+// ② JSONをパースして値を取り出す
+Set(varParsed, ParseJSON(varAI.Text));
+
+// ③ Dataverseへ保存(プロンプト列「報告種別」は保存時に自動計算)
+Patch(現場報告, Defaults(現場報告), {
+    報告本文: txtReport.Text,
+    現場名: drpSite.Selected.Value,
+    AI要約: Text(varParsed.summary),
+    緊急度: Text(varParsed.urgency)
+});
+
+// ④ 確認画面へ(AI結果を人が確認・修正できる導線を必ず挟む)
+Navigate(scrConfirm)</pre>
+<div class="note">AIの判定をそのまま確定させず、③の前に「AI提案を表示→担当者がワンタップで修正可能」な確認UIを挟むのが公式アーキテクチャ共通の設計原則(Human-in-the-loop)です。</div>
+</div></div>
+<div class="step"><div class="step-head">Step 4 — 承認フロー(Power Automate)</div><div class="step-body">
+<ol>
+  <li>トリガー: Dataverse「行が追加されたとき(現場報告)」</li>
+  <li>条件分岐: 緊急度=高 → 上長へApprovals即時承認依頼+Teamsメンション通知/中・低 → 日次ダイジェストに集約</li>
+  <li>プロンプト列「報告種別」の値で担当チームへの振り分けを追加分岐(例: 部品交換→調達チームのチャネルへ)</li>
+</ol>
+</div></div>
+<div class="step"><div class="step-head">Step 5 — 写真の活用(応用)</div><div class="step-body">
+プロンプトの入力変数には<b>画像</b>も渡せるため、「写真から設備銘板の型番を読み取る」「異常箇所の状況を説明文にする」拡張が可能です。既製の<b>Image description(プレビュー)</b>やOCR(Text recognition)も併用候補です。
+</div></div>
+</section>
+
+<!-- ===================== 第7章 ===================== -->
+<section class="chapter" id="ch7">
+<h2>第7章 構築例C: PCF × Copilot Studio Agent API スマートフォーム(最上級)</h2>
+<p>モデル駆動型アプリのフォームに<b>PCF(Power Apps Component Framework)カスタムコントロール</b>を埋め込み、フォーム上の文脈(開いているレコード)を<b>Copilot Studioエージェント</b>に渡して、推論結果をフォーム内に描画するプロコード構成です。公式リファレンスアーキテクチャ(2026年1月版)として公開されています。</p>
+
+<h3>7-1. 全体構成</h3>
+<div class="flow">
+  <div class="fbox"><b>モデル駆動型アプリ</b>フォームに<br>PCFコントロール埋込</div>
+  <div class="arrow">→</div>
+  <div class="fbox"><b>Agent API</b>Xrm.Copilot.executeEvent()<br>レコードID・選択列を送信</div>
+  <div class="arrow">→</div>
+  <div class="fbox ai"><b>Copilot Studio</b>トピック発火→プロンプト<br>/プラグインで推論</div>
+  <div class="arrow">→</div>
+  <div class="fbox"><b>PCFが受信</b>構造化レコメンド/<br>Adaptive Cardを描画</div>
+  <div class="arrow">→</div>
+  <div class="fbox human"><b>ユーザー確認後</b>Dataverse書き戻し</div>
+</div>
+
+<h3>7-2. 要点</h3>
+<ul>
+  <li>連携の中核は Client API <code class="inline">Xrm.Copilot.executeEvent()</code>(カスタムイベントをエージェントのトピックに送る)</li>
+  <li>エージェント側は該当トピックでカスタムプロンプト・プラグインを実行し、結果を非同期でPCFへ返す</li>
+  <li><b>AIによるDataverseへの自動書込みは禁止し、必ずユーザー確認を挟む</b>ことが責任あるAI原則として明記されている</li>
+  <li>ユースケース例: 臨床アセスメント支援、投資レコメンドなど「フォームを見ながらの意思決定支援」</li>
+  <li>公式GitHubサンプル(Smart Forms with Agent APIs)が公開されており、ここから着手するのが近道</li>
+</ul>
+<div class="danger-box"><code class="inline">Xrm.Copilot</code> Client APIは2026年1月時点で<b>プレビュー(本番利用非推奨)と公式に明記</b>されています。本番採用はGAを待つか、影響範囲を限定したパイロットに留める判断が必要です(GA時期は未確認)。</div>
+<p class="src"><a class="ext" href="https://learn.microsoft.com/en-us/power-platform/architecture/reference-architectures/contextual-ai-model-driven-app" target="_blank" rel="noopener">Use Copilot Studio agents in model-driven apps(公式リファレンスアーキテクチャ)</a> / <a class="ext" href="https://github.com/Ramakrishnan24689/agent-api-pcf" target="_blank" rel="noopener">Smart Forms with Agent APIs(GitHubサンプル)</a></p>
+
+<h3>7-3. その他のプロコード拡張パターン(公式)</h3>
+<ul>
+  <li><b>カスタムコネクタ+Azure Functions</b>: 複雑ロジックをサーバー側へ寄せる公式リファレンスあり。PCFからAzure REST APIを呼ぶ場合は「マネージドID付きAzure Functionsをプロキシにしてトークンをクライアントへ出さない」構成が実務の定石
+    <span class="src"><a class="ext" href="https://learn.microsoft.com/en-us/power-platform/architecture/reference-architectures/custom-connector-canvas" target="_blank" rel="noopener">Use REST APIs to extend canvas apps</a></span></li>
+  <li><b>Dataverse低コードプラグイン/カスタムAPI</b>: キャンバスアプリのロジック最適化リファレンス
+    <span class="src"><a class="ext" href="https://learn.microsoft.com/en-us/power-platform/architecture/reference-architectures/optimize-performance-canvas-apps" target="_blank" rel="noopener">Optimize performance of canvas apps</a></span></li>
+  <li><b>仮想ネットワーク統合</b>: Azure内リソースへの閉域アクセス
+    <span class="src"><a class="ext" href="https://learn.microsoft.com/en-us/power-platform/architecture/reference-architectures/secure-access-azure-resources" target="_blank" rel="noopener">Secure access to Azure resources</a></span></li>
+  <li><b>PCFサンプル集</b>: <a class="ext" href="https://github.com/microsoft/PowerApps-Samples" target="_blank" rel="noopener">microsoft/PowerApps-Samples(GitHub)</a></li>
+</ul>
+</section>
+
+<!-- ===================== 第8章 ===================== -->
+<section class="chapter" id="ch8">
+<h2>第8章 ガバナンス・ALM — プロ仕様の土台</h2>
+
+<h3>8-1. AI機能の環境レベル統制</h3>
+<div class="table-scroll">
+<table>
+  <tr><th>設定</th><th>場所</th><th>内容</th></tr>
+  <tr><td>Preview and experimental AI models</td><td>PPAC 環境設定(既定オン)</td><td>オフにするとプレビューモデル利用プロンプトは全コンテキストで失敗。環境グループのルールで一括統制可(公開すると個別設定ロック)</td></tr>
+  <tr><td>AI prompts</td><td>環境 &gt; 設定 &gt; 機能 &gt; AI Builder</td><td>プロンプト機能自体を環境単位で無効化。環境グループルールあり</td></tr>
+  <tr><td>Move data across regions</td><td>環境の「生成AI機能」カード</td><td><b>日本リージョン環境はAzure OpenAIが米国ホスト</b>のため、この同意が生成AI機能利用の前提。学習への利用なし・越境処理時のログ保存なしと明記</td></tr>
+  <tr><td>DLP</td><td>PPAC DLPポリシー</td><td>AI Builderは独立コネクタではなく<b>Dataverseコネクタの一部</b>としてDLP対象</td></tr>
+  <tr><td>クレジット統制</td><td>PPAC ライセンス &gt; 容量アドオン</td><td>環境への割当+「未割当AI Builderクレジットの消費を許可」テナント設定オフで、<b>AI利用可能環境を割当済み環境に限定</b>できる</td></tr>
+</table>
+</div>
+<ul>
+  <li>監視: 消費レポート/AI Builder Activity(リアルタイム)/Dataverse「<b>AI Event</b>」テーブルでモデル別消費を追跡</li>
+  <li>暗号化: 顧客管理キー(CMK)対応(有効化後に作成されたプロンプト/モデルが対象)。推論時の画像・文書は永続化されない(テキスト入力はAI Eventテーブルに保存)</li>
+</ul>
+<p class="src"><a class="ext" href="https://learn.microsoft.com/en-us/ai-builder/administer" target="_blank" rel="noopener">Administer AI Builder</a> / <a class="ext" href="https://learn.microsoft.com/en-us/power-platform/admin/geographical-availability-copilot" target="_blank" rel="noopener">Move data across regions(対応表)</a></p>
+
+<h3>8-2. エンタープライズALM(2026年5月版 公式リファレンス)</h3>
+<p>公式の最新ALMリファレンスアーキテクチャは<b>「Dataverse Git統合+Power Platformパイプライン」</b>を軸にしています。</p>
+<ul>
+  <li>複数の並行DEV環境 → <b>Dataverse Git統合</b>でfeatureブランチへ同期 → PR+ブランチ保護でmainへマージ(mainが唯一の真実)</li>
+  <li>カスタムパイプラインホスト+「Source Control展開タイプ」でmainからテスト環境へ直接展開 → パイプラインでUAT → 本番</li>
+  <li>hotfix専用環境はリリースブランチに接続し、修正後mainへ逆マージ</li>
+  <li>パイプライン実行は<b>サービスプリンシパル/マネージドID</b>、本番展開権限は限定、RBACをPower Platform環境とAzure DevOps双方に適用</li>
+  <li>応用: Copilot StudioエージェントがAzure DevOps「Get Query Results」コネクタでwork itemからリリースノート自動生成(人間レビュー付き)</li>
+</ul>
+<p class="src"><a class="ext" href="https://learn.microsoft.com/en-us/power-platform/architecture/reference-architectures/enterprise-power-platform-alm" target="_blank" rel="noopener">Automate deployments with Dataverse Git integration and pipelines</a></p>
+
+<h3>8-3. Power Platform Well-Architected</h3>
+<ul>
+  <li>5柱: 信頼性/セキュリティ/オペレーショナルエクセレンス/パフォーマンス効率/<b>エクスペリエンス最適化</b></li>
+  <li>生成AI組込みワークロード専用の「<b>インテリジェントアプリケーションワークロード</b>」ガイダンスが追加済み(会話デザイン、生成AIが扱えないトピックのフォールバック、AIモデルのエラーハンドリング等)</li>
+</ul>
+<p class="src"><a class="ext" href="https://learn.microsoft.com/en-us/power-platform/well-architected/what-is-power-well-architected" target="_blank" rel="noopener">Power Platform Well-Architected</a> / <a class="ext" href="https://learn.microsoft.com/en-us/power-platform/well-architected/intelligent-application/overview" target="_blank" rel="noopener">Intelligent application workload</a></p>
+</section>
+
+<div class="part-band green">PART II — Microsoft 365 Agents Toolkit 編</div>
+
+<!-- ===================== 第9章 ===================== -->
+<section class="chapter" id="ch9">
+<h2>第9章 Microsoft 365 Agents Toolkitとは</h2>
+
+<h3>9-1. 改名の経緯 — Teams Toolkitの進化版</h3>
+<ul>
+  <li><b>Teams Toolkit(旧TeamsFx)が Microsoft Build 2025(2025年5月)で「Microsoft 365 Agents Toolkit」に改名</b>。VS Code拡張はv6.0.0(2025年5月19日)で正式改名。別製品ではなく同一プロダクトラインの進化版</li>
+  <li>GitHubリポジトリも <code class="inline">OfficeDev/TeamsFx</code> → <code class="inline">OfficeDev/microsoft-365-agents-toolkit</code> にリネーム</li>
+  <li>位置づけ: 「M365 Copilot・Teams・Office・Web・サードパーティチャネル横断で動くエンタープライズ級エージェント/アプリを作るツール群」。スキャフォールディング、テスト、デプロイ、Agents SDK/Azure AI Foundry/TypeSpec統合を内蔵</li>
+</ul>
+<p class="src"><a class="ext" href="https://learn.microsoft.com/en-us/microsoftteams/platform/toolkit/overview-agents-toolkit" target="_blank" rel="noopener">Agents Toolkit Overview (Microsoft Learn)</a> / <a class="ext" href="https://github.com/OfficeDev/microsoft-365-agents-toolkit" target="_blank" rel="noopener">GitHubリポジトリ</a></p>
+
+<h3>9-2. 提供形態(3種)</h3>
+<div class="table-scroll">
+<table>
+  <tr><th>形態</th><th>対象・入手</th></tr>
+  <tr><td><b>VS Code拡張</b></td><td>TypeScript/JavaScript開発向け最適化。Marketplaceから無料</td></tr>
+  <tr><td><b>Visual Studio 2022 ワークロード</b></td><td>.NET(C#/ASP.NET/Blazor)向け。Community/Professional/Enterpriseで無料</td></tr>
+  <tr><td><b>CLI(<code class="inline">atk</code>)</b></td><td>ターミナル/CI-CD用。npm <code class="inline">@microsoft/m365agentstoolkit-cli</code></td></tr>
+</table>
+</div>
+
+<h3>9-3. バージョン推移(VS Code拡張 CHANGELOG より)</h3>
+<div class="table-scroll">
+<table>
+  <tr><th>バージョン</th><th>時期</th><th>主な内容</th></tr>
+  <tr><td>v6.0.0</td><td>2025年5月19日</td><td><b>Agents Toolkitへ改名</b></td></tr>
+  <tr><td>v6.4.0</td><td>2025年11月14日</td><td>エージェント共有・MCPサーバー統合</td></tr>
+  <tr><td>v6.6.0</td><td>2026年3月(※)</td><td>embedded knowledge対応・<code class="inline">atk init</code>追加・GCC-M対応</td></tr>
+  <tr><td>v6.8.0</td><td>2026年4月</td><td>CLIでの宣言型エージェント+MCPスキャフォールディング</td></tr>
+  <tr><td>v6.10.x</td><td>2026年5〜6月</td><td>ソブリンクラウド(GCC High/DoD)対応・Foundryエージェント用Pythonサンプル・エージェント評価機能</td></tr>
+  <tr><td>v6.12.x</td><td>2026年7月</td><td>Dynamic Client Registration対応・発行体験刷新・宣言型エージェントをスキーマv1.8へ戻す互換対応</td></tr>
+  <tr><td><b>v6.14.0</b></td><td><b>2026年8月5日(最新)</b></td><td>Office Add-inテンプレート強化・プロキシ設定対応</td></tr>
+</table>
+</div>
+<div class="unverified">(※)v6.6.0のリリース年はGitHub Releases表示とCHANGELOG要約で表記に揺れがあり、時系列上2026年3月が整合的ですが厳密な日付は要現物確認です。</div>
+<p class="src"><a class="ext" href="https://github.com/OfficeDev/microsoft-365-agents-toolkit/blob/dev/packages/vscode-extension/CHANGELOG.md" target="_blank" rel="noopener">VS Code拡張 CHANGELOG</a></p>
+
+<h3>9-4. 対応言語</h3>
+<ul>
+  <li>CLI <code class="inline">atk new</code> の選択肢: <b>javascript / typescript / csharp</b>(既定はjavascript)</li>
+  <li>Python: テンプレート言語としては第一級ではないが、v6.10.0でFoundryエージェント用Pythonサンプルが追加。Agents SDK自体はPython 3.9〜3.11対応</li>
+</ul>
+<div class="warn-box"><b>TeamsFx SDKは非推奨</b>(コミュニティサポートのみ、2026年9月まで)。新規開発はAgents SDK(マルチチャネル)またはTeams SDK(Teams専用)を使うよう公式に明記されています。</div>
+<p class="src"><a class="ext" href="https://learn.microsoft.com/en-us/microsoftteams/platform/toolkit/microsoft-365-agents-toolkit-cli" target="_blank" rel="noopener">CLIリファレンス(冒頭Important)</a></p>
+</section>
+
+<!-- ===================== 第10章 ===================== -->
+<section class="chapter" id="ch10">
+<h2>第10章 4つの開発類型とSDKの関係整理</h2>
+
+<h3>10-1. Agents Toolkitで作れるもの(4類型)</h3>
+<div class="table-scroll">
+<table>
+  <tr><th>類型</th><th>定義</th><th>AIエンジン</th><th>配信先</th></tr>
+  <tr><td><b>宣言型エージェント<br>(Declarative Agent)</b></td><td>M365 Copilotのカスタム版。instructions・knowledge・actionsを「宣言」するだけ。設定ファイルのみ(コード不要)でも作れる</td><td>Copilot標準スタック(オーケストレーター/モデルはCopilot本体)</td><td>M365 Copilot、SharePoint</td></tr>
+  <tr><td><b>カスタムエンジンエージェント<br>(Custom Engine Agent)</b></td><td>独自のAIモデル/オーケストレーター(Azure OpenAI、Azure AI Foundry、Semantic Kernel等)を搭載。プロコード前提</td><td>開発者が選択</td><td>M365 Copilot・Teams・Web・SMS・Email等10チャネル以上</td></tr>
+  <tr><td><b>Teamsアプリ</b><br>(ボット/タブ/メッセージ拡張)</td><td>従来のTeams Toolkitの守備範囲。Office Add-in含む</td><td>—</td><td>Teams・Outlook・M365アプリ</td></tr>
+  <tr><td><b>APIプラグイン</b></td><td>宣言型エージェントに「actions」として接続するOpenAPIベースのスキル(プラグインマニフェストv2.4)</td><td>—</td><td>宣言型エージェント内</td></tr>
+</table>
+</div>
+<p class="src"><a class="ext" href="https://learn.microsoft.com/ja-jp/microsoft-365/copilot/extensibility/agents-overview" target="_blank" rel="noopener">Agents for Microsoft 365 Copilot(日本語)</a> / <a class="ext" href="https://learn.microsoft.com/ja-jp/microsoft-365-copilot/extensibility/overview-custom-engine-agent" target="_blank" rel="noopener">Custom engine agent概要(日本語)</a></p>
+
+<h3>10-2. SDKの系譜 — どれを使えばいいか</h3>
+<div class="table-scroll">
+<table>
+  <tr><th>SDK</th><th>位置づけ</th><th>対応</th></tr>
+  <tr><td><b>Microsoft 365 Agents SDK</b></td><td><b>Bot Framework SDKの実質的後継</b>。チャネル抽象化とステート管理を提供する「配管層」(AI非依存 — Azure AI Foundry・OpenAI・Semantic Kernel等を自由に接続)</td><td>C#(.NET 8)/JavaScript(Node 18+)/Python(3.9〜3.11)</td></tr>
+  <tr><td><b>Teams SDK</b>(旧Teams AI Library v2)</td><td>Teams専用エージェント向け。<b>MCPとA2A(Agent-to-Agent)をサポート</b>。TeamsFxの後継ポジション</td><td>C#/JavaScript GA、Pythonはプレビュー</td></tr>
+  <tr><td>TeamsFx SDK</td><td><span class="badge eol">非推奨</span>(2026年9月までコミュニティサポートのみ)</td><td>—</td></tr>
+</table>
+</div>
+<p>使い分けの目安: <b>M365 Copilotの中で完結する業務アシスタント → 宣言型エージェント(コード最小)</b>。独自モデル・独自オーケストレーション・Teams外配信が必要 → <b>カスタムエンジンエージェント(Agents SDK)</b>。Teams専用の高度な会話体験 → Teams SDK。</p>
+<p class="src"><a class="ext" href="https://learn.microsoft.com/en-us/microsoft-365/agents-sdk/agents-sdk-overview" target="_blank" rel="noopener">Agents SDK overview</a> / <a class="ext" href="https://devblogs.microsoft.com/microsoft365dev/announcing-the-updated-teams-ai-library-and-mcp-support/" target="_blank" rel="noopener">Teams AI Library更新発表(公式ブログ)</a></p>
+</section>
+
+<!-- ===================== 第11章 ===================== -->
+<section class="chapter" id="ch11">
+<h2>第11章 前提条件とライセンス — Copilotライセンスは「必須」ではない</h2>
+
+<h3>11-1. テナント側の前提</h3>
+<ul>
+  <li><b>カスタムアプリのアップロード(サイドローディング)許可が必須</b>: Teams管理センター &gt; Teamsアプリ &gt; セットアップポリシー &gt; 「カスタムアプリのアップロード」をオン</li>
+  <li>M365 Governmentテナントは Agents Toolkit経由のエージェント発行非対応</li>
+  <li>M365開発者プログラムのサンドボックスは現在、Visual Studio Pro/Enterprise購読者・ISV Success・パートナー・Premier/Unifiedサポート顧客に限定</li>
+</ul>
+
+<h3>11-2. 宣言型エージェントの機能×ライセンスマトリクス(重要)</h3>
+<p>「宣言型エージェント=M365 Copilotライセンス必須」は正確ではありません。公式の前提条件ページに機能×ライセンスの対応表があり、次の3段階です。</p>
+<div class="table-scroll">
+<table>
+  <tr><th>利用形態</th><th>使える機能</th></tr>
+  <tr><td><b>① Copilotライセンス/従量課金なし(無償のCopilot Chat)</b></td><td>カスタムinstructions/カスタムアクション(APIプラグイン)/コードインタープリター/画像生成/Web検索(スコープ付き含む)/MCP Apps</td></tr>
+  <tr><td><b>② 従量課金(Copilot Studio PAYG=Copilot Credits消費)</b></td><td>①に加えて: Copilotコネクタ/SharePointデータ/埋め込みファイル/Dataverse</td></tr>
+  <tr><td><b>③ M365 Copilotライセンス保有者</b></td><td>①②に加えて: Email・People・Teamsメッセージ・会議のナレッジ</td></tr>
+</table>
+</div>
+<ul>
+  <li>カスタムエンジンエージェントは3形態すべてで利用可</li>
+  <li>メータード課金(従量)にはAzureサブスクリプション+M365管理センターでの課金ポリシー設定が必要(GCC/GCCHは従量課金非対応)</li>
+  <li>テスト用に「Microsoft 365 Copilot Developerライセンス」の概念あり(M365管理センターで管理)</li>
+</ul>
+<p class="src"><a class="ext" href="https://learn.microsoft.com/en-us/microsoft-365-copilot/extensibility/prerequisites" target="_blank" rel="noopener">Prerequisites(機能×ライセンスマトリクス表)</a></p>
+
+<h3>11-3. Azure要件(カスタムエンジンの場合のみ)</h3>
+<ul>
+  <li>Agents SDKベースのカスタムエンジンエージェントは Azure AI Bot Service等のチャネル基盤+Azureホスティングを利用(ToolkitがBicepでインフラをコード化しプロビジョニング/デプロイを自動化)</li>
+  <li>AIエンジンとして Azure OpenAI / Azure AI Foundry 等を接続</li>
+  <li><b>宣言型エージェントのみなら Azure は不要</b></li>
+</ul>
+</section>
+
+<!-- ===================== 第12章 ===================== -->
+<section class="chapter" id="ch12">
+<h2>第12章 プロジェクト構造とライフサイクル</h2>
+
+<h3>12-1. 宣言型エージェントプロジェクトの標準構造</h3>
+<pre>my-agent/
+├── m365agents.yml            # メイン定義(旧teamsapp.yml): provision/deploy/publishの各アクション
+├── m365agents.local.yml      # ローカル実行用
+├── env/
+│   ├── .env.local            # 環境別変数(${{VAR_NAME}}で参照展開)
+│   └── .env.dev
+└── appPackage/
+    ├── manifest.json         # M365アプリマニフェスト(「Agents are apps」)
+    ├── declarativeAgent.json # エージェント定義(capabilities / actions / starters)
+    ├── instruction.txt       # 自然言語指示(declarativeAgent.jsonから $[file(...)] で参照)
+    ├── color.png / outline.png
+    └── (apiSpecificationFile/ など actions 用ファイル)</pre>
+<div class="unverified">公式チュートリアル内で instruction.txt / instructions.txt の表記揺れがあります(テンプレート実体の確認までは未実施)。</div>
+
+<h3>12-2. ライフサイクル3段階</h3>
+<div class="flow">
+  <div class="fbox"><b>Provision</b>Entraアプリ登録・<br>リソース作成・パッケージ生成</div>
+  <div class="arrow">→</div>
+  <div class="fbox"><b>Deploy</b>コード配置<br>(カスタムエンジン等)</div>
+  <div class="arrow">→</div>
+  <div class="fbox"><b>Publish</b>組織カタログへ提出<br>→管理者承認</div>
+</div>
+<p>VS Code拡張のLifecycleペイン、またはCLIで実行します。環境は <code class="inline">atk env add staging --env dev</code> のように追加できます。</p>
+
+<h3>12-3. CLIコマンド全量</h3>
+<pre># インストール
+npm install -g @microsoft/m365agentstoolkit-cli
+
+# コマンド一覧
+atk doctor / new / add / auth / entra-app / env / install / launchinfo / list /
+    provision / deploy / package / validate / publish / preview / update /
+    upgrade / collaborator / uninstall</pre>
+<p class="src"><a class="ext" href="https://learn.microsoft.com/en-us/microsoftteams/platform/toolkit/microsoft-365-agents-toolkit-cli" target="_blank" rel="noopener">Microsoft 365 Agents Toolkit CLI</a> / <a class="ext" href="https://learn.microsoft.com/en-us/microsoft-365/copilot/extensibility/declarative-agents-multi-environment" target="_blank" rel="noopener">Multi-environment管理</a></p>
+</section>
+
+<!-- ===================== 第13章 ===================== -->
+<section class="chapter" id="ch13">
+<h2>第13章 構築手順D: 宣言型エージェント(基本)</h2>
+<p>もっとも導入障壁が低く、Power Platform側の資産(SharePointナレッジ等)とも組み合わせやすい類型です。VS Code拡張での手順を示します。</p>
+
+<div class="step"><div class="step-head">Step 1 — 開発環境の準備</div><div class="step-body">
+<ol>
+  <li>VS Codeに拡張機能「<b>Microsoft 365 Agents Toolkit</b>」をインストール</li>
+  <li>M365アカウントでサインイン(Toolkitのアカウントペイン)。<b>カスタムアプリのアップロード許可</b>が有効なテナントであること(第11章)</li>
+  <li>Node.js(LTS)をインストール</li>
+</ol>
+</div></div>
+
+<div class="step"><div class="step-head">Step 2 — プロジェクト作成</div><div class="step-body">
+<ol>
+  <li>Toolkitアイコン →「Create a New Agent/App」→「<b>Declarative Agent</b>」を選択</li>
+  <li>「No Action」(まずはアクションなし)を選択 → プロジェクト名を入力</li>
+</ol>
+CLIの場合(選択肢は対話式でも指定可):
+<pre>atk new
+# 対話式で Declarative Agent → 言語 → プロジェクト名を選択</pre>
+</div></div>
+
+<div class="step"><div class="step-head">Step 3 — instructions(指示文)の記述</div><div class="step-body">
+<code class="inline">appPackage/instruction.txt</code> にエージェントの人格・業務ルールを記述します(<b>8,000文字以内</b>)。記述例:
+<pre>あなたは空調設備保守会社の「現場対応ナレッジアシスタント」です。
+- 回答は必ず社内ナレッジ(参照先SharePoint)を根拠とし、出典を明示する
+- 該当情報がない場合は「社内ナレッジに該当なし」と答え、推測しない
+- 安全に関わる作業手順は、必ず作業手順書の該当章番号を添える
+- 回答は現場担当者向けに、専門用語には短い補足を付ける</pre>
+</div></div>
+
+<div class="step"><div class="step-head">Step 4 — capabilities(能力)の宣言</div><div class="step-body">
+<code class="inline">appPackage/declarativeAgent.json</code> を編集。<b>スキーマ最新はv1.8</b>(公式が新規にv1.8を推奨)。
+<pre>{
+  "$schema": "https://developer.microsoft.com/json-schemas/copilot/declarative-agent/v1.8/schema.json",
+  "version": "v1.8",
+  "name": "現場対応ナレッジアシスタント",
+  "description": "空調設備保守の社内ナレッジに基づいて現場の質問に答えるエージェント",
+  "instructions": "$[file('instruction.txt')]",
+  "capabilities": [
+    {
+      "name": "OneDriveAndSharePoint",
+      "items_by_url": [
+        { "url": "https://contoso.sharepoint.com/sites/FieldKnowledge" }
+      ]
+    },
+    { "name": "CodeInterpreter" }
+  ],
+  "conversation_starters": [
+    { "title": "エラーコード検索", "text": "室外機のエラーコードE5の対処手順を教えて" },
+    { "title": "部品の互換確認", "text": "この型番の代替部品はある?" }
+  ]
+}</pre>
+<b>v1.8で使えるcapability全14種</b>: WebSearch(サイト4件までスコープ可)/ OneDriveAndSharePoint / GraphConnectors / GraphicArt(画像生成)/ CodeInterpreter / Dataverse / TeamsMessages(URL5件まで)/ Email(共有メールボックス・フォルダー指定可)/ <b>EmailActions(v1.8新規: メール送信[監督付き]・トリアージ・受信トレイルール等の書き込み操作)</b> / People / ScenarioModels / Meetings / <b>MeetingActions(v1.8新規: 予定作成・時間調整投票)</b> / EmbeddedKnowledge(同梱ファイル最大10・各1MB)。
+<div class="warn-box">Web検索以外のcapabilityは、<b>従量課金許可テナントまたはCopilotライセンス保有者のみ利用可</b>とマニフェスト仕様書に明記されています(第11章のマトリクス)。</div>
+<p class="src"><a class="ext" href="https://learn.microsoft.com/en-us/microsoft-365-copilot/extensibility/declarative-agent-manifest-1.8" target="_blank" rel="noopener">Declarative agent manifest v1.8</a></p>
+</div></div>
+
+<div class="step"><div class="step-head">Step 5 — Provision(サイドロード)とテスト</div><div class="step-body">
+<ol>
+  <li>ToolkitのLifecycleペインで「<b>Provision</b>」(またはCLI <code class="inline">atk provision --env dev</code>)→ アプリパッケージが生成され、自分のテナントへサイドロード</li>
+  <li>M365 Copilot(microsoft365.com/chat 等)を開き、右パネルのエージェント一覧から起動して動作確認</li>
+  <li>指示の効き方を確認しながら instruction.txt を改善(プロビジョン再実行で反映)</li>
+</ol>
+</div></div>
+
+<div class="step"><div class="step-head">Step 6 — Publish(組織展開へ)</div><div class="step-body">
+「Publish」(またはCLI <code class="inline">atk publish</code>)で組織カタログへ提出 → M365管理センターで管理者が承認(第16章)。
+</div></div>
+<p class="src"><a class="ext" href="https://learn.microsoft.com/en-us/microsoft-365/copilot/extensibility/build-declarative-agents" target="_blank" rel="noopener">Build declarative agents(公式チュートリアル)</a></p>
+</section>
+
+<!-- ===================== 第14章 ===================== -->
+<section class="chapter" id="ch14">
+<h2>第14章 構築手順E: MCP/APIプラグインで外部システム接続(プロ仕様)</h2>
+<p>宣言型エージェントに「actions」を追加して外部システムを読み書きさせる、実務価値の高い構成です。2025年以降の主流は<b>MCP(Model Context Protocol)サーバー接続</b>で、<b>2025年12月15日にGA</b>しています。</p>
+
+<h3>14-1. MCPサーバーをアクションとして追加する手順</h3>
+<div class="step"><div class="step-head">手順(VS Code / Toolkit v6.4.0以降)</div><div class="step-body">
+<ol>
+  <li>既存の宣言型エージェントプロジェクトで「<b>Add Action</b>」→「<b>MCP Server</b>」を選択</li>
+  <li><b>MCPサーバーのURLを指定</b>(公式チュートリアルの例: GitHub公式リモートMCPサーバー <code class="inline">https://api.githubcopilot.com/mcp/</code>)</li>
+  <li>Toolkitがサーバーの<b>ツールを自動検出</b>し、プラグイン仕様(manifest.json / ai-plugin.json / declarativeAgent.json)を自動生成。含めるツールの取捨選択が可能</li>
+  <li>認証を設定: <b>OAuth 2.0(静的)または Entra ID SSO</b> の2択(2025年12月GA時点)。OAuthでサーバーがDCR(動的クライアント登録)対応ならクライアント手動作成は不要(Toolkit v6.12.0でDCR対応)</li>
+  <li>Provision → Copilotでツール呼び出しを確認(初回はユーザーに接続同意が求められる)</li>
+</ol>
+CLIの場合(v6.8.0以降): <code class="inline">atk new</code> のスキャフォールディングで「宣言型エージェント+MCP」を直接生成可能。
+</div></div>
+<p class="src"><a class="ext" href="https://devblogs.microsoft.com/microsoft365dev/build-declarative-agents-for-microsoft-365-copilot-with-mcp/" target="_blank" rel="noopener">MCPサポートGA発表(公式ブログ)</a> / <a class="ext" href="https://learn.microsoft.com/en-us/microsoft-365-copilot/extensibility/build-mcp-plugins" target="_blank" rel="noopener">Build MCP plugins(公式手順)</a></p>
+
+<h3>14-2. OpenAPI/TypeSpecでAPIプラグインを作る(従来型)</h3>
+<ul>
+  <li>OpenAPI仕様(URL指定)からアクションを生成。actionsは1エージェントに1〜10個</li>
+  <li>認証: None / API Key / OAuth 2.0 / SSO(Entra ID)。CLIに <code class="inline">atk add auth-config</code> コマンドあり</li>
+  <li><b>TypeSpec</b>でエージェント+APIを型定義から一括生成する方式も公式サポート(JSON手書きの代替)。国内実践記事では「TypeSpecのAPIコメントがそのままエージェントの操作説明に反映される」という知見が共有されています</li>
+</ul>
+<p class="src"><a class="ext" href="https://learn.microsoft.com/ja-jp/microsoft-365-copilot/extensibility/build-api-plugins-typespec" target="_blank" rel="noopener">TypeSpecでAPIプラグイン構築(日本語)</a> / <a class="ext" href="https://qiita.com/dsol_kitayama/items/e68241dfe7d249beb364" target="_blank" rel="noopener">国内実践記事(Qiita・NTTドコモソリューションズ)</a></p>
+
+<h3>14-3. v1.6〜1.8で追加されたプロ向けマニフェスト要素</h3>
+<ul>
+  <li><code class="inline">worker_agents</code>(connected agents=エージェント連携)<span class="badge pv">プレビュー</span></li>
+  <li><code class="inline">editorial_answers</code>(定型Q&amp;A最大300件 — 回答を固定したい質問に)</li>
+  <li><code class="inline">user_overrides</code>(ユーザーによるcapabilityオン/オフUI)/ <code class="inline">behavior_overrides.default_response_mode</code>(Auto / Quick response / Think deeper)</li>
+  <li><code class="inline">disclaimer</code>(免責表示)/ <code class="inline">discourage_model_knowledge</code>(モデル内在知識の使用抑制=ナレッジ根拠回答の徹底)</li>
+  <li><code class="inline">sensitivity_label</code>(Purview秘密度ラベル、埋め込みファイル用・現時点未有効)</li>
+</ul>
+</section>
+
+<!-- ===================== 第15章 ===================== -->
+<section class="chapter" id="ch15">
+<h2>第15章 構築手順F: カスタムエンジンエージェント(Azure AI Foundry連携・最上級)</h2>
+<p>独自のAIモデル・オーケストレーターを積む最上級構成です。公式サンプル(Azure-Samples)の<b>プロキシエージェントパターン</b>が代表例で、マルチエージェントのバックエンドをM365 Copilot/Teamsに接続します。</p>
+
+<h3>15-1. 全体構成(公式サンプルのプロキシパターン)</h3>
+<div class="flow">
+  <div class="fbox"><b>M365 Copilot / Teams</b>ユーザーとの会話面</div>
+  <div class="arrow">→</div>
+  <div class="fbox"><b>Azure Bot Service</b>JWTで安全にルーティング</div>
+  <div class="arrow">→</div>
+  <div class="fbox"><b>プロキシエージェント</b>M365 Agents SDK製(薄い層)<br>TypeScript / Python</div>
+  <div class="arrow">→</div>
+  <div class="fbox ai"><b>バックエンド</b>FastAPI + Semantic Kernel<br>(Azure OpenAI Responses API)<br>マルチエージェントワークフロー</div>
+</div>
+<p>サンプルのバックエンドは「パラメータ抽出→ブログ執筆→SEO最適化」の3エージェント構成。オーケストレーターはSemantic Kernel/LangChain/OpenAI Agents/Azure AI Foundryなど任意を選べます(Agents SDKはAI非依存)。</p>
+<p class="src"><a class="ext" href="https://github.com/Azure-Samples/m365-custom-engine-agents" target="_blank" rel="noopener">Azure-Samples/m365-custom-engine-agents(GitHub)</a> / <a class="ext" href="https://learn.microsoft.com/en-us/microsoft-365/copilot/extensibility/create-deploy-agents-sdk" target="_blank" rel="noopener">Create and deploy with Agents SDK(公式)</a></p>
+
+<h3>15-2. 構築手順</h3>
+<div class="step"><div class="step-head">Step 1 — 前提リソース</div><div class="step-body">
+<ol>
+  <li>Azureサブスクリプション+<b>Azure AI Foundryプロジェクト</b>(またはAzure OpenAIリソース)を作成し、モデルをデプロイ</li>
+  <li>M365テナント(サイドローディング許可済み)。公式サンプルの前提にはM365 Copilotライセンスが明記</li>
+</ol>
+</div></div>
+<div class="step"><div class="step-head">Step 2 — テンプレートから生成</div><div class="step-body">
+Toolkitの「Create a New Agent/App」→「<b>Custom Engine Agent</b>」→ テンプレート選択:
+<ul>
+  <li><b>Weather Agent</b>(Azure AI Foundry または Azure OpenAI + Semantic Kernel / LangChain)— ツール呼び出しの実装例つき</li>
+  <li>Echo / Empty Agent — 素の骨格から作る場合</li>
+</ul>
+言語はTypeScript/JavaScript/C#(VS 2022)。Entraアプリ登録はToolkitが自動作成します。
+</div></div>
+<div class="step"><div class="step-head">Step 3 — ローカルテスト(Agents Playground)</div><div class="step-body">
+<b>Agents Playground(旧Teams App Test Tool)</b>で、<b>M365開発者テナント・トンネル(ngrok等)・ボット登録なし</b>にローカルテストできます。Teamsの見た目・挙動をエミュレートし、モックデータやアクティビティトリガーでシナリオ再現が可能。npmパッケージ <code class="inline">@microsoft/m365agentsplayground</code>、既定でローカルポート3978に接続。
+<p class="src"><a class="ext" href="https://learn.microsoft.com/en-us/microsoftteams/platform/teams-sdk/developer-tools/agents-playground/overview" target="_blank" rel="noopener">Agents Playground overview</a></p>
+</div></div>
+<div class="step"><div class="step-head">Step 4 — Provision / Deploy(Azureへ)</div><div class="step-body">
+<ol>
+  <li>「Provision」でBicepによりAzureリソース(App Service/Bot Service等)を自動作成</li>
+  <li>「Deploy」でアプリコードを配置</li>
+  <li>環境変数(<code class="inline">env/.env.dev</code>)にFoundryエンドポイント・デプロイ名等を設定</li>
+</ol>
+</div></div>
+<div class="step"><div class="step-head">Step 5 — チャネル展開</div><div class="step-body">
+Teams・M365 Copilotのほか、Web・SMS・Email等10以上のチャネルへ配信可能(Azure Bot Serviceのチャネル基盤)。組織展開はPublish→管理者承認(第16章)。
+</div></div>
+</section>
+
+<!-- ===================== 第16章 ===================== -->
+<section class="chapter" id="ch16">
+<h2>第16章 組織展開 — 管理者側の手順</h2>
+<ol>
+  <li>開発者が <code class="inline">atk publish</code>(またはLifecycleペインのPublish)で<b>組織カタログへ提出</b></li>
+  <li><b>Microsoft 365管理センター(admin.microsoft.com)&gt;「統合アプリ」</b>で管理者が承認して展開(宣言型エージェント・カスタムエンジンエージェントの両方が対象)</li>
+  <li>エージェントは「エージェントレジストリ」で一元管理され、提出→承認→ユーザー公開のプロセスを経る</li>
+  <li>開発段階のサイドローディング許可はTeams管理センターのセットアップポリシー側で制御(サイドロード済みアプリはTeamsクライアントの「アプリ&gt;アプリを管理」から管理)</li>
+  <li>ストア配布はPartner Center検証経由(Copilotストア)。組織展開とストア配布で同等の管理機能</li>
+</ol>
+<div class="note">ガバナンスの新レイヤーとして<b>Microsoft Agent 365</b>(エージェントのコントロールプレーン。M365 E7にも同梱)が2026年時点で登場しています。エージェントのID管理・棚卸しを全社規模で行う場合の上位管理層です。</div>
+<p class="src"><a class="ext" href="https://learn.microsoft.com/ja-jp/microsoft-365/admin/manage/manage-copilot-agents-integrated-apps" target="_blank" rel="noopener">統合アプリでのCopilotエージェント管理(日本語)</a> / <a class="ext" href="https://learn.microsoft.com/ja-jp/microsoft-365/copilot/agent-essentials/m365-agents-admin-guide" target="_blank" rel="noopener">エージェント管理者ガイド(日本語)</a> / <a class="ext" href="https://learn.microsoft.com/ja-jp/microsoft-365/admin/manage/agent-365-overview" target="_blank" rel="noopener">Agent 365概要(日本語)</a></p>
+</section>
+
+<!-- ===================== 第17章 ===================== -->
+<section class="chapter" id="ch17">
+<h2>第17章 事例・公式サンプル集</h2>
+
+<h3>17-1. 実事例: Concentrix — 月10万件・GPTプロンプト主軸の帳票処理(Microsoft公式ケーススタディ)</h3>
+<div class="table-scroll">
+<table>
+  <tr><th>項目</th><th>内容</th></tr>
+  <tr><td>規模</td><td>月10万件超の公共料金請求書。100社超・<b>300以上のレイアウト</b>・多言語。1日6,000〜8,000件</td></tr>
+  <tr><td>構成</td><td>①ソース(メール/共有ドライブ[ゲートウェイ]/SharePoint/Teams) → ②15分毎スケジュールフローでバッチ収集 → OCR前処理+AI Builderカスタムモデル+<b>AIプロンプト(汎用1本+パターン特化)のハイブリッド</b> → ③フロー変換+Dataverse参照テーブルで標準化 → SQL Serverへロード → ④<b>Power Appsモバイルアプリ</b>で例外レビュー(原本PDFと抽出データを並置)</td></tr>
+  <tr><td>結果</td><td>抽出精度65〜70%(カスタムモデル時代)→ <b>96%</b>(GPTプロンプト移行後。2026年1月に99%)。現在は約90%がプロンプトベース抽出。パターン分析チーム40人→11人、手作業チーム約250人→50〜60人</td></tr>
+  <tr><td>教訓</td><td>「非決定性を前提に設計(整形ルール・ガードレール・検証ステップ)」「レイアウトのバリエーション対応を初日から設計」</td></tr>
+</table>
+</div>
+<p class="src"><a class="ext" href="https://learn.microsoft.com/en-us/power-platform/guidance/case-studies/concentrix-invoice-processing" target="_blank" rel="noopener">Concentrix case study(Microsoft公式)</a></p>
+
+<h3>17-2. Microsoft公式リファレンスアーキテクチャ(Power Platform アーキテクチャセンター)</h3>
+<p>6カテゴリ・26本前後が「構成図+ワークフロー+Well-Architected 5柱+責任あるAI」の統一フォーマットで公開されています。本書で使用したもの以外の注目作: エージェント会話トランスクリプト分析/Dataverse+Fabric+Azure AIの予測分析/SAP統合パターン/Fabric Lakehouse仮想テーブル/大規模通知基盤。</p>
+<p class="src"><a class="ext" href="https://learn.microsoft.com/en-us/power-platform/architecture/reference-architectures/" target="_blank" rel="noopener">Reference architectures一覧(公式)</a></p>
+
+<h3>17-3. Agents Toolkit 公式サンプル</h3>
+<div class="table-scroll">
+<table>
+  <tr><th>ソース</th><th>内容</th></tr>
+  <tr><td><a class="ext" href="https://github.com/OfficeDev/microsoft-365-agents-toolkit-samples" target="_blank" rel="noopener">OfficeDev/microsoft-365-agents-toolkit-samples</a></td><td>ProxyAgent(C#/Node.js/Python)、Coffee Agent、Travel Agent、Data Analyst Agent v2、SSO付きBot/メッセージ拡張、大規模通知Bot、Azureバックエンド統合タブ等</td></tr>
+  <tr><td><a class="ext" href="https://learn.microsoft.com/en-us/microsoft-365/copilot/extensibility/samples" target="_blank" rel="noopener">Copilot拡張性サンプル一覧(公式)</a></td><td>宣言型エージェント/APIプラグイン/カスタムエンジンの公式サンプル索引</td></tr>
+  <tr><td><a class="ext" href="https://github.com/pnp/copilot-pro-dev-samples" target="_blank" rel="noopener">pnp/copilot-pro-dev-samples</a></td><td>TypeSpecベース宣言型エージェント多数(da-CareerCoach等)。<b>MCP経由でAPI接続するエージェント</b>や<b>Application Insightsをプロコード宣言型エージェントに組み込む監視実装例</b>を含む</td></tr>
+  <tr><td><a class="ext" href="https://github.com/Azure-Samples/m365-custom-engine-agents" target="_blank" rel="noopener">Azure-Samples/m365-custom-engine-agents</a></td><td>第15章のプロキシパターン(FastAPI+Semantic Kernelマルチエージェント)</td></tr>
+</table>
+</div>
+
+<h3>17-4. 国内の実践記事(構成が詳しいもの)</h3>
+<div class="table-scroll">
+<table>
+  <tr><th>記事</th><th>内容</th></tr>
+  <tr><td><a class="ext" href="https://qiita.com/dsol_kitayama/items/e68241dfe7d249beb364" target="_blank" rel="noopener">Agents Toolkit &amp; SDKで作る業務AIエージェント(Qiita・NTTドコモソリューションズ)</a></td><td>国内最詳級。TypeSpec定義の宣言型エージェント(外部APIのGET/POST/DELETE)+Adaptive Card表示+コードインタープリター。「本番はM365 Copilotライセンス必須」等の実務知見</td></tr>
+  <tr><td><a class="ext" href="https://zenn.dev/nomhiro/articles/ms365-agent-toolkit-poc" target="_blank" rel="noopener">Agents Toolkit入門(Zenn)</a></td><td>アクション無し宣言型エージェントの作成手順。「アクション無しならCopilot画面直作成と同等。<b>Toolkitの価値はAPI統合時に出る</b>」という評価が明確</td></tr>
+  <tr><td><a class="ext" href="https://qiita.com/ishikawa_slj/items/7632980dffbed1f19119" target="_blank" rel="noopener">Power Appsで利用できるAI機能まとめ2026年6月版(Qiita)</a></td><td>AI Builder/プロンプト/Copilot機能の国内向け網羅整理</td></tr>
+  <tr><td><a class="ext" href="https://www.qes.co.jp/media/PowerAutomate/a614" target="_blank" rel="noopener">AI Builderで請求書処理を自動化(QES)</a></td><td>国内SIerによる手順詳細</td></tr>
+</table>
+</div>
+<div class="unverified">日本の大企業による「Dataverse+AI Builder+Copilot Studioフル構成」の構成図付き一次事例(microsoft.com/ja-jp/customers掲載レベル)は今回の検索範囲では確認できませんでした。国内公開情報はチュートリアル/PoCレベル中心で、エンタープライズ実例の詳細公開は英語圏(Concentrix等)に偏っています。</div>
+</section>
+
+<!-- ===================== 第18章 ===================== -->
+<section class="chapter" id="ch18">
+<h2>第18章 未確認事項一覧</h2>
+<p>本書作成にあたり調査したが確認できなかった事項、および公式情報間で矛盾があった事項の全量です。</p>
+<ol>
+  <li><b>新Power Appsポータル(2025年11月発表)後のAIハブのUI位置づけ</b> — 変更有無未確認</li>
+  <li><b>AIハブ画面内の全メニュー構成</b> — 網羅的な公式一覧ページなし</li>
+  <li><b>Copilot Credits従量課金の円建て単価</b> — 公式はUSD $0.01/クレジットのみ(円建てはAzure為替レート依存)</li>
+  <li><b>AI Builderアクション使用フローの「プレミアムフロー」該否</b> — Learn文書間で矛盾(administer-licensing=プレミアム扱い、credit-management=非プレミアム)。要ベンダー確認</li>
+  <li><b>「Business Copilot」という名称の独立したDataverse機能</b> — 該当なし(実体はプロンプト列+AI関数+App Copilot)</li>
+  <li><b>Dataverseプロンプト列のクレジット消費レート詳細</b> — 未確認</li>
+  <li><b><code class="inline">Xrm.Copilot</code> Client APIのGA時期</b> — 2026年1月時点プレビュー(本番非推奨)のまま未確認</li>
+  <li><b>Agents Toolkit VS Code拡張の一部リリース年(v6.6.x等)</b> — GitHub表示とCHANGELOG要約で年表記に揺れ</li>
+  <li><b>Agents Toolkit自体のA2Aスキャフォールディング機能</b> — Teams SDKのA2A対応は確認済みだが、Toolkitテンプレート/コマンドとしては未確認</li>
+  <li><b>instruction.txt / instructions.txt の正確なファイル名</b> — 公式チュートリアル内で表記混在</li>
+  <li><b>Visual Studio版ワークロードのバージョン番号体系</b>(VS 17.x系との対応)— 未確認</li>
+  <li><b>Agents Playgroundの宣言型エージェント対応範囲</b> — Playgroundは主にボット/カスタムエンジン向け。宣言型のテストはCopilot実環境+developer modeが基本で、Playground完全対応は未確認</li>
+  <li><b>カスタムエンジンエージェントをCopilotライセンス無しユーザーへTeams配信する場合の課金条件</b> — 公式サンプル前提にはCopilotライセンス明記。詳細条件は未検証</li>
+  <li><b>Concentrix事例の具体的なクレジット消費コスト</b> — 非公開</li>
+</ol>
+</section>
+
+<!-- ===================== 第19章 ===================== -->
+<section class="chapter" id="ch19">
+<h2>第19章 主要出典一覧</h2>
+<h4>PART I(AIハブ/AI Builder)</h4>
+<ul>
+  <li><a class="ext" href="https://learn.microsoft.com/en-us/ai-builder/overview" target="_blank" rel="noopener">AI Builder overview</a> / <a class="ext" href="https://learn.microsoft.com/en-us/ai-builder/model-types" target="_blank" rel="noopener">Model types</a></li>
+  <li><a class="ext" href="https://learn.microsoft.com/en-us/microsoft-copilot-studio/create-custom-prompt" target="_blank" rel="noopener">Create a prompt</a> / <a class="ext" href="https://learn.microsoft.com/en-us/microsoft-copilot-studio/prompt-model-settings" target="_blank" rel="noopener">Prompt model settings</a> / <a class="ext" href="https://learn.microsoft.com/en-us/microsoft-copilot-studio/prompts-overview" target="_blank" rel="noopener">Prompts overview</a></li>
+  <li><a class="ext" href="https://learn.microsoft.com/en-us/ai-builder/endofaibcredits" target="_blank" rel="noopener">End of AI Builder credits</a> / <a class="ext" href="https://learn.microsoft.com/en-us/ai-builder/administer-licensing" target="_blank" rel="noopener">Overview of licensing</a> / <a class="ext" href="https://learn.microsoft.com/en-us/ai-builder/credit-management" target="_blank" rel="noopener">Credit management</a></li>
+  <li><a class="ext" href="https://www.microsoft.com/ja-jp/microsoft-365-copilot/pricing/copilot-studio" target="_blank" rel="noopener">Copilot Studio価格(日本語公式)</a></li>
+  <li><a class="ext" href="https://learn.microsoft.com/en-us/ai-builder/use-a-custom-prompt-in-app" target="_blank" rel="noopener">Use a custom prompt in your app</a> / <a class="ext" href="https://learn.microsoft.com/en-us/power-platform/power-fx/reference/function-ai" target="_blank" rel="noopener">AI functions (Power Fx)</a></li>
+  <li><a class="ext" href="https://learn.microsoft.com/en-us/power-apps/maker/data-platform/prompt-column" target="_blank" rel="noopener">Prompt columns</a> / <a class="ext" href="https://www.microsoft.com/en-us/power-platform/blog/2026/07/29/prompt-columns-july2026/" target="_blank" rel="noopener">Prompt Columns GA発表</a></li>
+  <li><a class="ext" href="https://learn.microsoft.com/en-us/ai-builder/administer" target="_blank" rel="noopener">Administer AI Builder</a> / <a class="ext" href="https://learn.microsoft.com/en-us/power-platform/admin/geographical-availability-copilot" target="_blank" rel="noopener">Move data across regions</a></li>
+  <li><a class="ext" href="https://learn.microsoft.com/en-us/power-platform/architecture/reference-architectures/ai-document-processing" target="_blank" rel="noopener">AI document processing(リファレンスアーキテクチャ)</a> / <a class="ext" href="https://learn.microsoft.com/en-us/power-platform/architecture/reference-architectures/vendor-invoice-integration" target="_blank" rel="noopener">Vendor invoice integration</a> / <a class="ext" href="https://learn.microsoft.com/en-us/power-platform/architecture/reference-architectures/contextual-ai-model-driven-app" target="_blank" rel="noopener">Contextual AI in model-driven apps</a> / <a class="ext" href="https://learn.microsoft.com/en-us/power-platform/architecture/reference-architectures/enterprise-power-platform-alm" target="_blank" rel="noopener">Enterprise ALM</a></li>
+  <li><a class="ext" href="https://learn.microsoft.com/en-us/power-platform/guidance/case-studies/concentrix-invoice-processing" target="_blank" rel="noopener">Concentrix case study</a></li>
+</ul>
+<h4>PART II(Agents Toolkit)</h4>
+<ul>
+  <li><a class="ext" href="https://learn.microsoft.com/en-us/microsoftteams/platform/toolkit/overview-agents-toolkit" target="_blank" rel="noopener">Agents Toolkit Overview</a> / <a class="ext" href="https://learn.microsoft.com/en-us/microsoftteams/platform/toolkit/microsoft-365-agents-toolkit-cli" target="_blank" rel="noopener">CLIリファレンス</a></li>
+  <li><a class="ext" href="https://github.com/OfficeDev/microsoft-365-agents-toolkit" target="_blank" rel="noopener">GitHub(本体)</a> / <a class="ext" href="https://github.com/OfficeDev/microsoft-365-agents-toolkit/blob/dev/packages/vscode-extension/CHANGELOG.md" target="_blank" rel="noopener">CHANGELOG</a></li>
+  <li><a class="ext" href="https://learn.microsoft.com/en-us/microsoft-365-copilot/extensibility/prerequisites" target="_blank" rel="noopener">Prerequisites(ライセンスマトリクス)</a> / <a class="ext" href="https://learn.microsoft.com/en-us/microsoft-365/copilot/extensibility/build-declarative-agents" target="_blank" rel="noopener">Build declarative agents</a> / <a class="ext" href="https://learn.microsoft.com/en-us/microsoft-365-copilot/extensibility/declarative-agent-manifest-1.8" target="_blank" rel="noopener">Manifest v1.8</a></li>
+  <li><a class="ext" href="https://learn.microsoft.com/en-us/microsoft-365/agents-sdk/agents-sdk-overview" target="_blank" rel="noopener">Agents SDK overview</a> / <a class="ext" href="https://devblogs.microsoft.com/microsoft365dev/announcing-the-updated-teams-ai-library-and-mcp-support/" target="_blank" rel="noopener">Teams SDK(MCP/A2A)発表</a> / <a class="ext" href="https://devblogs.microsoft.com/microsoft365dev/build-declarative-agents-for-microsoft-365-copilot-with-mcp/" target="_blank" rel="noopener">MCPサポートGA発表</a></li>
+  <li><a class="ext" href="https://learn.microsoft.com/en-us/microsoftteams/platform/teams-sdk/developer-tools/agents-playground/overview" target="_blank" rel="noopener">Agents Playground</a> / <a class="ext" href="https://learn.microsoft.com/ja-jp/microsoft-365/admin/manage/manage-copilot-agents-integrated-apps" target="_blank" rel="noopener">統合アプリでのエージェント管理(日本語)</a></li>
+  <li><a class="ext" href="https://devblogs.microsoft.com/microsoft365dev/ignite-2025-a-developers-guide-to-building-agents-for-microsoft-365/" target="_blank" rel="noopener">Ignite 2025開発者ガイド</a> / <a class="ext" href="https://techcommunity.microsoft.com/blog/azure-ai-foundry-blog/build-custom-engine-agents-in-ai-foundry-for-microsoft-365-copilot/4449623" target="_blank" rel="noopener">AI FoundryでCustom Engine Agent(公式ブログ)</a></li>
+</ul>
+</section>
+
+<footer>
+  <p>Power Platform AIハブ × Microsoft 365 Agents Toolkit 調査報告書 — 2026年8月9日作成</p>
+  <p>記載事実はMicrosoft Learn・公式ブログ・GitHub等をWeb検索で裏取り。確認できなかった事項は第18章に明示。</p>
+</footer>
+
+</div>
+</body>
+</html>
